@@ -1,0 +1,5 @@
+/* Homepage only. The heading wraps naturally, without intruding into the orbital figure. */
+.hero{column-gap:clamp(1rem,3vw,2.4rem)}
+.hero h1{max-width:16ch;font-size:clamp(2.45rem,4.7vw,4.12rem);line-height:1.04;letter-spacing:-.054em;text-wrap:pretty;overflow-wrap:normal}
+.hero .art{margin-left:0;margin-right:0}
+@media(max-width:680px){.hero h1{font-size:clamp(2.22rem,8.5vw,3rem);max-width:19ch}.hero .art{margin-inline:0}}

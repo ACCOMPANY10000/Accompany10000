@@ -17,3 +17,9 @@ dialog{background:#0e0e12;color:var(--ink);width:min(870px,calc(100% - 28px));ma
 @media(prefers-reduced-motion:reduce){.sky::before,.sky::after{animation:none;opacity:1}}
 .protocol{margin:1rem 0 0}.protocol dt{color:var(--gold);font:700 .83rem/1.45 var(--mono);letter-spacing:.045em;text-transform:uppercase;margin-top:1.04rem}.protocol dd{margin:.33rem 0 .45rem;color:var(--dim);max-width:70ch}.references{min-height:0;margin:0 0 1.4rem}.references h2{margin:.45rem 0 .55rem}.references .lead{max-width:68ch}.references a{display:inline-block;color:var(--gold);padding:.5rem 0;margin-top:.35rem}
 .hero-motto{color:var(--gold);font:.85rem/1.6 var(--mono);letter-spacing:.055em;margin-top:1.55rem;max-width:45ch}.hero-motto span{color:#ab8250;padding-inline:.18em}@media(max-width:680px){.hero-motto{margin-top:1rem;font-size:.81rem}}
+/* Static dotted fallback remains until the canvas has drawn once. */
+.sky.starfield-active{background:radial-gradient(ellipse at 75% 26%,#21170d 0,transparent 45%)}
+.sky.starfield-active::before,.sky.starfield-active::after{display:none}
+.sky canvas{display:block;width:100%;height:100%;pointer-events:none}
+.study-lead{display:grid;gap:.45rem;margin:1.6rem 0 0;padding-top:1.1rem;border-top:1px solid var(--line);max-width:61ch}
+.study-lead p{font-size:.98rem}.scope-note{margin-top:1rem}.references ul{list-style:none;padding:0;margin:.35rem 0 0}.references li+li{margin-top:.25rem}

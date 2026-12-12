@@ -16,3 +16,4 @@ dialog{background:#0e0e12;color:var(--ink);width:min(870px,calc(100% - 28px));ma
 @keyframes distant-light{0%,100%{opacity:1}50%{opacity:.57}}
 @media(prefers-reduced-motion:reduce){.sky::before,.sky::after{animation:none;opacity:1}}
 .protocol{margin:1rem 0 0}.protocol dt{color:var(--gold);font:700 .83rem/1.45 var(--mono);letter-spacing:.045em;text-transform:uppercase;margin-top:1.04rem}.protocol dd{margin:.33rem 0 .45rem;color:var(--dim);max-width:70ch}.references{min-height:0;margin:0 0 1.4rem}.references h2{margin:.45rem 0 .55rem}.references .lead{max-width:68ch}.references a{display:inline-block;color:var(--gold);padding:.5rem 0;margin-top:.35rem}
+.hero-motto{color:var(--gold);font:.85rem/1.6 var(--mono);letter-spacing:.055em;margin-top:1.55rem;max-width:45ch}.hero-motto span{color:#ab8250;padding-inline:.18em}@media(max-width:680px){.hero-motto{margin-top:1rem;font-size:.81rem}}

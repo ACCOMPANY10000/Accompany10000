@@ -3,3 +3,6 @@
 .hero h1{max-width:16ch;font-size:clamp(2.45rem,4.7vw,4.12rem);line-height:1.04;letter-spacing:-.054em;text-wrap:pretty;overflow-wrap:normal}
 .hero .art{margin-left:0;margin-right:0}
 @media(max-width:680px){.hero h1{font-size:clamp(2.22rem,8.5vw,3rem);max-width:19ch}.hero .art{margin-inline:0}}
+/* Keep the qualifier together on the second line. */
+.hero h1 em{display:block;white-space:nowrap}
+@media(max-width:680px){.hero h1{font-size:clamp(1.86rem,8vw,3rem)}}

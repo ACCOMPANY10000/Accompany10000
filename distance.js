@@ -48,9 +48,13 @@ function tick(t){if(t-previous>42){draw.render((t-start)/1000);previous=t}reques
 function run(){
  cancelAnimationFrame(request);
  if(!visible||document.hidden||!draw||!current)return;
- draw.render(0);if(!reduce.matches)request=requestAnimationFrame(tick)
+ draw.render(reduce.matches?0:(performance.now()-start)/1000);if(!reduce.matches)request=requestAnimationFrame(tick)
 }
-function size(){c.width=c.height=Math.min(1500,Math.round(c.clientWidth*Math.min(devicePixelRatio,2)));run()}
+function size(){
+ const pixels=Math.min(1280,Math.round(c.clientWidth*Math.min(devicePixelRatio,2)));
+ if(pixels!==c.width||pixels!==c.height)c.width=c.height=pixels;
+ run()
+}
 function loaded(){
  if(!img.naturalWidth||!visible)return;
  const selected=buttons.find(b=>b.getAttribute('aria-pressed')==='true').dataset.world;
@@ -73,6 +77,7 @@ function select(button){
 buttons.forEach(b=>b.onclick=()=>select(b));img.onload=loaded;
 c.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(request);draw=null;box.classList.remove('drawn')});
 c.addEventListener('webglcontextrestored',loaded);
-document.addEventListener('visibilitychange',run);reduce.addEventListener('change',run);addEventListener('resize',size);
+document.addEventListener('visibilitychange',run);reduce.addEventListener('change',run);if(window.ResizeObserver)new ResizeObserver(()=>{if(visible&&draw)size()}).observe(box);
+else addEventListener('resize',size);
 new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible&&img.complete&&!img.src.endsWith('/'+current+'.webp'))loaded();else run()},{rootMargin:'180px'}).observe(box)
 })();

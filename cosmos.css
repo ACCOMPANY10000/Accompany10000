@@ -256,3 +256,52 @@ footer{background:var(--black)}
  .opening .film-button{padding:0 6px 0 0;gap:6px}
  .opening .buttons{gap:8px}
 }
+
+/* The document keeps its native momentum. Each camera move is reversible. */
+.scrolled .mast:not(.locked .mast){backdrop-filter:none;background:linear-gradient(180deg,#050608fa,#050608eb)}
+.opening,.feature,.cover,.wide-section{overflow:clip}
+@keyframes horizon-exit{
+ from{transform:translate3d(0,0,0) scale(1);opacity:1}
+ to{transform:translate3d(0,29%,0) scale(1.09);opacity:0}
+}
+@keyframes foreground-exit{
+ from{transform:none;opacity:1}
+ to{transform:translate3d(0,-5vh,0);opacity:0}
+}
+@keyframes approach{
+ from{transform:translate3d(0,6vh,0);opacity:.12}
+ to{transform:translate3d(0,0,0);opacity:1}
+}
+@keyframes encounter{
+ 0%{transform:translate3d(0,8vh,0) scale(.8);opacity:.15}
+ 40%,60%{transform:translate3d(0,0,0) scale(1);opacity:1}
+ 100%{transform:translate3d(0,-5vh,0) scale(1.08);opacity:.18}
+}
+@keyframes aperture{
+ from{transform:translate3d(0,-7%,0) scale(1.15);opacity:.38}
+ to{transform:none;opacity:1}
+}
+@media(prefers-reduced-motion:no-preference){
+ @supports (animation-timeline:view()) and (animation-range:entry 0% entry 100%){
+  .opening,.cover{view-timeline:--sky block;view-timeline-inset:0}
+  .opening picture,#cosmos,.cover>.backdrop{
+   animation:horizon-exit linear both;animation-timeline:--sky;animation-range:exit 0% exit 100%
+  }
+  .opening-copy,.cover .words{
+   animation:foreground-exit ease-in both;animation-timeline:--sky;animation-range:exit 0% exit 88%
+  }
+  .dual .words,.feature .words,.interlude .shell,.content>.dossier,.note,.references,.policy h2,.about-orbit>div:first-child{
+   animation:approach ease-out both;animation-timeline:view(block 0px);animation-range:entry 0% entry 52%
+  }
+  .instrument,.art{
+   animation:encounter linear both;animation-timeline:view(block 0px);animation-range:cover 0% cover 100%
+  }
+  .feature>.backdrop,.space-stage{
+   animation:aperture ease-out both;animation-timeline:view(block 0px);animation-range:entry 0% entry 70%
+  }
+ }
+}
+#voyage{overflow:clip}
+@media(max-width:760px){
+ .cover>.backdrop{animation-name:none}
+}

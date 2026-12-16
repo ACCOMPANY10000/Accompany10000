@@ -15,7 +15,11 @@ document.addEventListener('keydown',e=>{
 });
 matchMedia('(max-width:760px)').addEventListener('change',()=>setMenu(false));
 addEventListener('pageshow',()=>setMenu(false));
-function mast(){document.body.classList.toggle('scrolled',scrollY>35)}
+let pastHeader;
+function mast(){
+ const past=scrollY>35;
+ if(past!==pastHeader){pastHeader=past;document.body.classList.toggle('scrolled',past)}
+}
 mast();addEventListener('scroll',mast,{passive:true});
 const copy=$('#copy');
 if(copy)copy.onclick=async()=>{
@@ -53,7 +57,8 @@ if(!g)return;
 let w,h,x,y,raf=0,active=true,previous=-90;
 const stars=Array.from({length:490},()=>[Math.random(),Math.random(),Math.random(),Math.random()*6.28]);
 function size(){
- const d=Math.min(2,devicePixelRatio);w=sky.clientWidth;h=sky.clientHeight;
+ w=sky.clientWidth;h=sky.clientHeight;
+ const d=Math.min(1.5,devicePixelRatio,Math.sqrt(2200000/(w*h)));
  sky.width=Math.round(w*d);sky.height=Math.round(h*d);g.setTransform(d,0,0,d,0,0);
  const portrait=matchMedia('(max-aspect-ratio:4/5)').matches;
  const r=(image.naturalWidth||16)/(image.naturalHeight||9);
@@ -84,7 +89,43 @@ function render(t){
 const start=performance.now();
 function animate(now){if(now-previous>35){render((now-start)/1000);previous=now}raf=requestAnimationFrame(animate)}
 function run(){cancelAnimationFrame(raf);if(active&&!motion.matches&&!document.hidden)raf=requestAnimationFrame(animate);else render(0)}
-image.addEventListener('load',size);addEventListener('resize',size);motion.addEventListener('change',run);document.addEventListener('visibilitychange',run);
+image.addEventListener('load',size);
+if(window.ResizeObserver)new ResizeObserver(()=>{if(w!==sky.clientWidth||h!==sky.clientHeight)size()}).observe(sky);
+else addEventListener('resize',size);motion.addEventListener('change',run);document.addEventListener('visibilitychange',run);
 if(window.IntersectionObserver)new IntersectionObserver(([e])=>{active=e.isIntersecting;run()}).observe(sky);
 size();run()
+})();
+
+// Older browsers keep native scrolling and a lighter version of the camera moves.
+(()=>{
+ if(window.CSS&&CSS.supports('(animation-timeline:view()) and (animation-range:entry 0% entry 100%)'))return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const layers=[...document.querySelectorAll('.opening picture,#cosmos,.cover>.backdrop,.instrument,.art,.feature>.backdrop,.space-stage')];
+ const clamp=x=>Math.max(0,Math.min(x,1));
+ let frame=0;
+ function draw(){
+  frame=0;
+  const h=innerHeight;
+  const frames=layers.map(el=>{
+   const intro=el.matches('picture,#cosmos,.cover>.backdrop');
+   const rect=el.parentElement.getBoundingClientRect();
+   if(rect.bottom<0||rect.top>h||reduce.matches||el.matches('.cover>.backdrop')&&innerWidth<=760)return null;
+   if(intro){
+    const t=clamp(-rect.top/Math.min(h,rect.height));
+    return [t*29,1+.09*t,1-t]
+   }
+   const t=1-clamp((h-rect.top)/(.65*Math.min(h,rect.height)));
+   return el.matches('.instrument,.art')?[6*t,1-.16*t,1-.68*t]:[-6*t,1+.13*t,1-.5*t]
+  });
+  layers.forEach((el,i)=>{
+   const f=frames[i];
+   el.style.transform=f?'translate3d(0,'+f[0]+'%,0) scale('+f[1]+')':'';
+   el.style.opacity=f?String(f[2]):''
+  })
+ }
+ function queue(){if(!frame)frame=requestAnimationFrame(draw)}
+ if(layers.length){
+  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);
+  reduce.addEventListener('change',queue);queue()
+ }
 })();

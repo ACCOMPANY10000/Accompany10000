@@ -295,9 +295,11 @@ function flight(t){
 function render(){
  c.clearRect(0,0,w,h);
  const t=started?time:0;
+ if(t<7.6||title.style.opacity!=='1'){
  title.style.opacity=ease((t-5.6)/1.9);
  title.style.transform='translateY('+(-37-13*ease((t-5.6)/1.9))+'%)';
- stardust(t);starfield(t);flight(t);
+ }
+ if(started){stardust(t);starfield(t);flight(t)}
  const flash=Math.exp(-((t-9.95)**2)/.17);
  c.save();c.globalCompositeOperation='lighter';glow(tx,ty,unit*.31,'255,189,90',.85*flash);
  c.translate(tx,ty);c.scale(1,.018);glow(0,0,unit*.78,'255,234,184',flash);c.restore();
@@ -325,20 +327,37 @@ function play(skip){
 }
 launch.onclick=()=>play(started&&time<11.2);
 stop.onclick=()=>{if(!started){play(false);return}paused=!paused;stop.textContent=paused?'Resume':'Pause';run()};
+function warm(){
+ if(attempted||reduced.matches)return;
+ attempted=true;initHull()
+}
 function check(){
- const bounds=stage.getBoundingClientRect(),portion=(Math.min(innerHeight,bounds.bottom)-Math.max(0,bounds.top))/Math.min(innerHeight,bounds.height);
- const was=visible;visible=portion>0;
- if(visible&&ready&&!attempted&&!reduced.matches){attempted=true;initHull()}
+ const bounds=scene.getBoundingClientRect(),portion=(Math.min(innerHeight,bounds.bottom)-Math.max(0,bounds.top))/Math.min(innerHeight,bounds.height);
+ const was=visible;visible=portion>0.001;
+ if(visible&&ready)warm();
  if(!started&&ready&&(portion>=.72||visible&&bounds.bottom<=innerHeight+1||reduced.matches&&visible))play(reduced.matches);
  else if(was!==visible)run()
 }
 function layout(){
- resize();check()
+ if(w!==stage.clientWidth||h!==stage.clientHeight)resize();
+ check()
 }
 function begin(){if(ready)return;ready=true;layout();run()}
 image.addEventListener('load',begin,{once:true});image.addEventListener('error',begin,{once:true});
 if(image.complete)begin();
-addEventListener('scroll',check,{passive:true});addEventListener('resize',layout);
+// Build geometry and compile the shader before the flight enters the viewport.
+if(window.IntersectionObserver){
+ const prep=new IntersectionObserver(([e])=>{
+  if(!e.isIntersecting)return;
+  prep.disconnect();
+  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:600});
+  else setTimeout(warm,30)
+ },{rootMargin:'1000px 0px'});
+ prep.observe(scene);
+ new IntersectionObserver(check,{threshold:[0,.01,.5,.72,.95,1]}).observe(scene)
+}else addEventListener('scroll',check,{passive:true});
+if(window.ResizeObserver)new ResizeObserver(layout).observe(stage);
+else addEventListener('resize',layout);
 document.addEventListener('visibilitychange',run);reduced.addEventListener('change',()=>play(true));
 layout()
 })();
